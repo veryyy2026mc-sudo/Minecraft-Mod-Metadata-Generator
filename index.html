@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minecraft Mod Metadata Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#192330;--panel2:#202d3c;--line:#344457;--text:#edf4fb;--muted:#a9b8c8;--accent:#65b8ff;--good:#7ee0ad;--warn:#ffd27b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#10151d,#131d2a);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:30px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#111a26}
+h1{margin:0 0 5px;font-size:clamp(24px,4vw,34px)}header p{margin:0;color:var(--muted)}
+main{max-width:1180px;margin:24px auto;padding:0 18px 50px;display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1fr);gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:18px 0 8px;color:#cfe4f8}
+label{display:block;font-size:13px;color:#d4e0ec;margin:10px 0 5px}
+input,textarea,select{width:100%;background:#0f1823;color:var(--text);border:1px solid #40536a;border-radius:8px;padding:10px;font:inherit;min-width:0}
+textarea{min-height:76px;resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid #398bd0;border-color:transparent}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checks{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:flex;align-items:center;gap:7px;background:var(--panel2);padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:0}.check input{width:auto}
+.hint{font-size:12px;color:var(--muted);margin:5px 0}.versionrow{display:flex;gap:8px}.versionrow input{flex:1}.versionrow button{width:auto}
+button{border:1px solid #52708d;background:#263c52;color:#fff;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover{filter:brightness(1.15)}button.primary{background:#1769a8;border-color:#338fd1}button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+pre{white-space:pre;overflow:auto;background:#0b1119;border:1px solid #2d3c4d;border-radius:9px;padding:13px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:230px;max-height:520px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button.active{background:#1769a8;border-color:#65b8ff}
+.status{font-size:12px;color:var(--good);min-height:20px}.error{color:#ff9b9b}.hidden{display:none!important}
+.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-size:11px;color:var(--muted)}
+footer{max-width:1180px;margin:-28px auto 25px;padding:0 18px;color:var(--muted);font-size:12px}
+@media(max-width:850px){main{grid-template-columns:1fr}}@media(max-width:500px){.grid{grid-template-columns:1fr}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>🧱 Minecraft Mod Metadata Generator</h1><p>Supports Fabric / Quilt / Forge / NeoForge · Live preview · File / ZIP export</p></header>
+<main>
+<section class="panel">
+<h2>1. Mod Information</h2>
+<div class="checks" id="loaders">
+<label class="check"><input type="checkbox" value="fabric" checked> Fabric</label>
+<label class="check"><input type="checkbox" value="quilt"> Quilt</label>
+<label class="check"><input type="checkbox" value="forge"> Forge</label>
+<label class="check"><input type="checkbox" value="neoforge"> NeoForge</label>
+</div>
+<p class="hint">複数選択すると、選択したローダーのメタデータをまとめて生成します。</p>
+<div class="grid">
+<div><label for="modid">MOD ID *</label><input id="modid" value="examplemod" maxlength="64"></div>
+<div><label for="name">Mod Name *</label><input id="name" value="Example Mod"></div>
+</div>
+<label for="description">Description</label><textarea id="description">A Minecraft mod.</textarea>
+<div class="grid">
+<div><label for="authors">Authors (comma-separated)</label><input id="authors" value="Your Name"></div>
+<div><label for="license">License</label><input id="license" value="MIT"></div>
+</div>
+<label for="version">MODバージョン</label><input id="version" value="1.0.0">
+<label for="mcversions">Supported Minecraft Versions (multiple allowed)</label>
+<input id="mcversions" value=">=26.3, <=26.4">
+<p class="hint">Comparison operators <code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code> <code>=</code> are supported. Example: <code>&gt;=26.3, &lt;=26.4</code> or <code>26.3~26.4</code>。For individual versions, use <code>1.21.1, 1.21.4</code> Conditions separated by commas mean AND; <code>||</code> means OR.</p>
+<label for="website">Website URL</label><input id="website" type="url" placeholder="https://example.com">
+<label for="issues">Issue Tracker URL</label><input id="issues" type="url" placeholder="https://github.com/user/repo/issues">
+<label for="sources">Source Code URL</label><input id="sources" type="url" placeholder="https://github.com/user/repo">
+<h3>Mod Dependencies</h3>
+<div id="deps"></div>
+<div class="actions"><button type="button" id="adddep">＋ Mod Dependenciesを追加</button></div>
+<h3>Loader-specific Settings</h3>
+<div class="grid">
+<div><label for="fabricloader">Fabric Loader Dependency</label><input id="fabricloader" value="*"></div>
+<div><label for="java">Java Version (optional)</label><input id="java" placeholder="e.g. 21"></div>
+</div>
+<p class="hint">Mod Dependenciesは mod ID・Version Requirement・必須/任意を指定できます。Minecraft以外の依存関係として出力します。</p>
+<div class="actions"><button class="primary" id="downloadCurrent">Download Current File</button><button id="downloadAll">Download Selected Loaders as ZIP</button></div>
+<div class="status" id="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>2. Live Preview</h2>
+<div class="tabs" id="tabs"></div>
+<div class="small" id="filename"></div>
+<pre id="preview" aria-live="polite"></pre>
+<div class="actions"><button id="copy">Copy</button><button id="validate">Validate Input</button></div>
+<div class="small" id="validation"></div>
+<h3>Output File Formats</h3>
+<p class="small">Fabric / Quilt: <code>fabric.mod.json</code><br>Forge: <code>META-INF/mods.toml</code><br>NeoForge: <code>META-INF/neoforge.mods.toml</code></p>
+<p class="small">※ This tool generates metadata only. It does not generate mod source code or Gradle configuration, and it cannot guarantee loader/API compatibility. Your mod itself must work on every Minecraft version you specify.</p>
+</section>
+</main>
+<footer>Runs locally: your input is not sent to an external server. ZIP export loads the JSZip library from a CDN.</footer>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let active='fabric', generated={};
+const fields=['modid','name','description','authors','license','version','mcversions','website','issues','sources','fabricloader','java'];
+function selected(){return [...document.querySelectorAll('#loaders input:checked')].map(x=>x.value)}
+function deps(){return [...document.querySelectorAll('.dep')].map(row=>({id:row.querySelector('.dep-id').value.trim(),version:row.querySelector('.dep-version').value.trim()||'*',optional:row.querySelector('.dep-optional').checked})).filter(x=>x.id)}
+function addDep(id='',version='*',optional=false){
+ const row=document.createElement('div');row.className='dep grid';row.style.marginBottom='8px';
+ row.innerHTML='<div><label>Mod Dependencies ID</label><input class="dep-id" placeholder="e.g. fabric-api"></div><div><label>Version Requirement</label><input class="dep-version" value="*"></div><label class="check"><input class="dep-optional" type="checkbox"> Optional dependency</label><button type="button" class="remove">Remove</button>';
+ row.querySelector('.dep-id').value=id;row.querySelector('.dep-version').value=version;row.querySelector('.dep-optional').checked=optional;
+ row.querySelectorAll('input').forEach(x=>x.addEventListener('input',refresh));row.querySelector('.remove').onclick=()=>{row.remove();refresh()};
+ $('deps').append(row);refresh();
+}
+function val(id){return $(id).value.trim()}
+function parseMcSpec(){
+ const raw=val('mcversions');
+ if(!raw)return [];
+ return raw.split('||').map(part=>part.trim()).filter(Boolean).map(part=>{
+   // 26.3~26.4 は両端を含む範囲の省略表記
+   const shorthand=part.match(/^([0-9A-Za-z.+_-]+)\\s*~\\s*([0-9A-Za-z.+_-]+)$/);
+   if(shorthand)return [{op:'>=',v:shorthand[1]},{op:'<=',v:shorthand[2]}];
+   const pieces=part.split(',').map(x=>x.trim()).filter(Boolean);
+   const hasOperator=pieces.some(x=>/^(>=|<=|>|<|=)/.test(x));
+   if(!hasOperator)return pieces.map(v=>({op:'=',v}));
+   return pieces.map(x=>{
+     const m=x.match(/^(>=|<=|>|<|=)?\\s*([0-9A-Za-z.+_-]+)$/);
+     if(!m)throw new Error('Version Requirementを読み取れません: '+x);
+     return {op:m[1]||'=',v:m[2]};
+   });
+ });
+}
+function mcPredicate(){
+ const groups=parseMcSpec();
+ return groups.map(g=>g.map(c=>c.op+c.v).join(' ')).join(' || ')||'*';
+}
+function mcMaven(){
+ return parseMcSpec().map(group=>{
+   const exact=group.find(c=>c.op==='=');
+   if(exact)return '['+exact.v+']';
+   const lower=group.find(c=>c.op==='>='||c.op==='>');
+   const upper=group.find(c=>c.op==='<='||c.op==='<');
+   const left=lower?(lower.op==='>='?'[':'(')+lower.v:'(';
+   const right=upper?upper.v+(upper.op==='<='?']':')'):')';
+   return left+','+right;
+ }).join(',')||'[,)';
+}
+function authors(){return val('authors').split(',').map(x=>x.trim()).filter(Boolean)}
+function validId(s){return /^[a-z][a-z0-9_-]{1,63}$/.test(s)}
+function q(s){return JSON.stringify(s)}
+function tomlString(s){return JSON.stringify(s)}
+function tomlArray(a){return '['+a.map(tomlString).join(', ')+']'}
+function fabricJson(){
+ const d=deps(), mc=mcPredicate(), obj={schemaVersion:1,id:val('modid'),version:val('version'),name:val('name'),description:val('description'),authors:authors(),license:val('license')||'All-Rights-Reserved'};
+ if(val('website'))obj.contact={homepage:val('website')};
+ if(val('issues')){obj.contact=obj.contact||{};obj.contact.issues=val('issues')}
+ if(val('sources')){obj.contact=obj.contact||{};obj.contact.sources=val('sources')}
+ obj.depends={minecraft:mc};
+ if(val('fabricloader'))obj.depends['fabricloader']=val('fabricloader');
+ d.forEach(x=>{(x.optional?(obj.recommends||(obj.recommends={})):obj.depends)[x.id]=x.version});
+ if(val('java'))obj.depends.java='>='+val('java');
+ return JSON.stringify(obj,null,2);
+}
+function quiltJson(){
+ const d=deps(),mc=mcPredicate();
+ const qobj={schema_version:1,quilt_loader:{group:'com.example',id:val('modid'),version:val('version'),metadata:{name:val('name'),description:val('description'),contributors:Object.fromEntries(authors().map(a=>[a,'Owner'])),license:val('license')||'All-Rights-Reserved',contact:{}},depends:[{id:'quilt_loader',versions:'*'},{id:'minecraft',versions:mc}]}};
+ if(val('website'))qobj.quilt_loader.metadata.contact.homepage=val('website');
+ if(val('issues'))qobj.quilt_loader.metadata.contact.issues=val('issues');
+ if(val('sources'))qobj.quilt_loader.metadata.contact.sources=val('sources');
+ d.forEach(x=>{const dep={id:x.id,versions:x.version};if(x.optional)dep.optional=true;qobj.quilt_loader.depends.push(dep)});
+ return JSON.stringify(qobj,null,2);
+}
+function forgeToml(){
+ const mc=mcMaven(),d=deps(),modid=val('modid');
+ let s='modLoader="javafml"\nloaderVersion="[1,)"\nlicense='+tomlString(val('license')||'All-Rights-Reserved')+'\n';
+ if(val('issues'))s+='issueTrackerURL='+tomlString(val('issues'))+'\n';
+ s+='\n[[mods]]\nmodId='+tomlString(modid)+'\nversion='+tomlString(val('version'))+'\ndisplayName='+tomlString(val('name'))+'\ndescription='+tomlString(val('description'))+'\n';
+ if(val('website'))s+='displayURL='+tomlString(val('website'))+'\n';
+ if(authors().length)s+='authors='+tomlString(authors().join(', '))+'\n';
+ s+='\n[[dependencies.'+modid+']]\nmodId="minecraft"\ntype="required"\nversionRange='+tomlString(mc)+'\nordering="NONE"\nside="BOTH"\n';
+ d.forEach(x=>{s+='\n[[dependencies.'+modid+']]\nmodId='+tomlString(x.id)+'\ntype='+tomlString(x.optional?'optional':'required')+'\nversionRange='+tomlString(x.version)+'\nordering="NONE"\nside="BOTH"\n'});
+ return s;
+}
+function neoToml(){
+ const mc=mcMaven(),d=deps(),modid=val('modid');
+ let s='modLoader="javafml"\nloaderVersion="[1,)"\nlicense='+tomlString(val('license')||'All-Rights-Reserved')+'\n';
+ if(val('issues'))s+='issueTrackerURL='+tomlString(val('issues'))+'\n';
+ s+='\n[[mods]]\nmodId='+tomlString(modid)+'\nversion='+tomlString(val('version'))+'\ndisplayName='+tomlString(val('name'))+'\ndescription='+tomlString(val('description'))+'\n';
+ if(val('website'))s+='displayURL='+tomlString(val('website'))+'\n';
+ if(authors().length)s+='authors='+tomlArray(authors())+'\n';
+ s+='\n[[dependencies.'+modid+']]\nmodId="minecraft"\ntype="required"\nversionRange='+tomlString(mc)+'\n';
+ d.forEach(x=>{s+='\n[[dependencies.'+modid+']]\nmodId='+tomlString(x.id)+'\ntype='+tomlString(x.optional?'optional':'required')+'\nversionRange='+tomlString(x.version)+'\n'});
+ return s;
+}
+const config={
+ fabric:{file:'fabric.mod.json',make:fabricJson},
+ quilt:{file:'quilt.mod.json',make:quiltJson},
+ forge:{file:'META-INF/mods.toml',make:forgeToml},
+ neoforge:{file:'META-INF/neoforge.mods.toml',make:neoToml}
+};
+function refresh(){
+ const chosen=selected();if(!chosen.includes(active))active=chosen[0]||'fabric';
+ generated={};chosen.forEach(k=>generated[k]=config[k].make());
+ $('tabs').innerHTML='';
+ chosen.forEach(k=>{const b=document.createElement('button');b.textContent=k.toUpperCase();b.className=k===active?'active':'';b.onclick=()=>{active=k;refresh()};$('tabs').append(b)});
+ $('filename').textContent=config[active].file;
+ $('preview').textContent=generated[active]||'Select at least one loader';
+ $('downloadCurrent').disabled=!chosen.length;$('downloadAll').disabled=!chosen.length;
+}
+function validate(){
+ const errors=[];
+ if(!validId(val('modid')))errors.push('Mod ID must start with a lowercase letter and contain only lowercase letters, numbers, underscores, or hyphens (2–64 characters).');
+ if(!val('name'))errors.push('Enter a mod name.');
+ if(!val('version'))errors.push('Enter a mod version.');
+ if(!selected().length)errors.push('Select at least one loader.');
+ try{if(!parseMcSpec().length)errors.push('MinecraftVersion Requirementを入力してください。')}catch(e){errors.push(e.message)}
+ [...document.querySelectorAll('input[type=url]')].forEach(x=>{if(x.value.trim()&&!/^https?:\/\//i.test(x.value.trim()))errors.push(x.previousElementSibling?.textContent+' は http:// or https:// で入力してください。')});
+ $('validation').textContent=errors.length?errors.join(' / '):'Input looks valid. Please separately verify runtime behavior and dependency compatibility for each loader.';
+ $('validation').className=errors.length?'small error':'small';return !errors.length;
+}
+function download(name,content){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('downloadCurrent').onclick=()=>{if(!validate())return;download(config[active].file.split('/').pop(),generated[active]);$('status').textContent='Download started.'};
+$('downloadAll').onclick=async()=>{if(!validate())return;if(!window.JSZip){$('status').textContent='Could not load the ZIP library. Check your internet connection.';return}
+ const zip=new JSZip();selected().forEach(k=>zip.file(k+'/'+config[k].file,generated[k]));
+ zip.file('README-GENERATED.txt','Generated metadata files. Check loader and Minecraft version compatibility before release.\n');
+ const blob=await zip.generateAsync({type:'blob'});const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=(val('modid')||'mod')+'-metadata.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('status').textContent='ZIP created.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(generated[active]);$('status').textContent='Copied to clipboard.'}catch(e){$('status').textContent='コピーできません。HTTPSorlocalhostで開いてください。'}};
+$('validate').onclick=validate;$('adddep').onclick=()=>addDep();
+document.querySelectorAll('input,textarea').forEach(x=>x.addEventListener('input',refresh));
+document.querySelectorAll('#loaders input').forEach(x=>x.addEventListener('change',refresh));
+addDep();refresh();
+</script>
+</body></html>
